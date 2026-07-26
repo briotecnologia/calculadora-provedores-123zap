@@ -9,6 +9,41 @@ import { icon } from './icons.js';
 const state = { ...DEFAULT_INPUTS };
 const root = document.getElementById('root');
 
+// Parâmetros de atribuição repassados ao site principal para não perder a
+// origem do anúncio que trouxe o provedor até a calculadora (ADR-B).
+const ATTRIBUTION_PARAMS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_content',
+  'utm_term',
+  'gclid',
+  'gbraid',
+  'wbraid',
+  'fbclid',
+  'ctwa_clid',
+];
+
+function buildSiteUrl(baseUrl) {
+  const url = new URL(baseUrl);
+  const current = new URLSearchParams(window.location.search);
+  let hasAttribution = false;
+  for (const param of ATTRIBUTION_PARAMS) {
+    const value = current.get(param);
+    if (value) {
+      url.searchParams.set(param, value);
+      hasAttribution = true;
+    }
+  }
+  if (!hasAttribution) {
+    url.searchParams.set('utm_source', 'calculadora');
+    url.searchParams.set('utm_medium', 'referral');
+  }
+  return url.toString();
+}
+
+const SITE_URL = buildSiteUrl('https://123zap.com.br/');
+
 let activeField = null;
 let activeCaret = 0;
 
@@ -84,7 +119,7 @@ function render() {
         <a class="brand" href="#top" aria-label="123zap">
           <img src="./assets/logo-principal-escura.svg" alt="123zap" />
         </a>
-        <a class="button button-small header-cta" href="https://123zap.com.br/" target="_blank" rel="noreferrer">
+        <a class="button button-small header-cta" href="${SITE_URL}" target="_blank" rel="noopener">
           ${icon('external-link', 15)}
           Conheça a 123zap
         </a>
@@ -113,7 +148,7 @@ function render() {
               Assistir demo
             </a>
           </div>
-          <a class="hero-link" href="https://123zap.com.br/" target="_blank" rel="noreferrer">
+          <a class="hero-link" href="${SITE_URL}" target="_blank" rel="noopener">
             ${icon('external-link', 16)}
             Conheça a 123zap
           </a>
